@@ -21,6 +21,7 @@ uniform float uWindStrength;
 varying vec3 vColor;
 varying float vFogFactor;
 varying float vHeightNorm;
+varying float vPhase;
 
 vec3 mod289v3(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
 vec2 mod289v2(vec2 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
@@ -55,6 +56,7 @@ float snoise(vec2 v) {
 void main() {
   vec3 pos = position;
   vHeightNorm = clamp(pos.y, 0.0, 1.0);
+  vPhase = instancePhase;
 
   float windInfluence = vHeightNorm * vHeightNorm;
   float n1 = snoise(vec2(
@@ -97,16 +99,34 @@ precision highp float;
 varying vec3 vColor;
 varying float vFogFactor;
 varying float vHeightNorm;
+varying float vPhase;
 
+uniform float uTime;
 uniform vec3 uFogColor;
 uniform float uGlobalAlpha;
 
 void main() {
+  // Base neural cable color
   vec3 col = vColor;
-  float tipGlow = smoothstep(0.7, 1.0, vHeightNorm) * 0.3;
-  col += tipGlow;
+
+  // Pulse neural data packets up the fiber optic cable
+  float pulseSpeed = 4.0;
+  float pulseDensity = 8.0;
+  float pulse = smoothstep(0.88, 1.0, sin(vHeightNorm * pulseDensity - uTime * pulseSpeed + vPhase));
+  
+  // Mix in bright data packet glow
+  col = mix(col, vec3(1.0, 1.0, 1.0), pulse * 0.75);
+
+  // Tip bioluminescence/synaptic glow
+  float tipGlow = smoothstep(0.6, 1.0, vHeightNorm) * 0.5;
+  col += tipGlow * vec3(1.0);
+
+  // Blend distance fog
   col = mix(col, uFogColor, vFogFactor);
+
+  // Smooth fade at the anchor base
   float baseAlpha = smoothstep(0.0, 0.15, vHeightNorm);
+  
   gl_FragColor = vec4(col, baseAlpha * uGlobalAlpha);
 }
 `;
@@ -142,26 +162,50 @@ export default function WebGLCanvas({
   mouseYRef.current = mouseY;
 
   const createBladeGeometry = useCallback(() => {
-    // Low-poly tapered blade: ~20 polygons
+    // Volumetric neural fiber: Intersecting double-planes forming a + cross shape from above
+    // Very low-poly: ~24 polygons total, completely clean from all angles
     const vertices: number[] = [];
-    const segments = 5;
-    const widthBase = 0.04;
+    const indices: number[] = [];
+    const segments = 6;
+    const widthBase = 0.025; // Thinner for delicate tech strands
 
+    // Plane 1: Z-facing
     for (let i = 0; i <= segments; i++) {
       const t = i / segments;
       const y = t;
-      const w = widthBase * (1 - t * t); // tapers to tip
+      const w = widthBase * (1.0 - t * t * 0.8); // slight taper to tip
 
-      vertices.push(-w, y, 0);
-      vertices.push(w, y, 0);
+      vertices.push(-w, y, 0); // left vertex
+      vertices.push(w, y, 0);  // right vertex
     }
 
-    const indices: number[] = [];
+    // Plane 2: X-facing (turned 90 deg)
+    const offset = (segments + 1) * 2; // offset in vertices array for plane 2
+    for (let i = 0; i <= segments; i++) {
+      const t = i / segments;
+      const y = t;
+      const w = widthBase * (1.0 - t * t * 0.8);
+
+      vertices.push(0, y, -w); // back vertex
+      vertices.push(0, y, w);  // front vertex
+    }
+
+    // Build faces indices for Plane 1
     for (let i = 0; i < segments; i++) {
       const a = i * 2;
       const b = i * 2 + 1;
       const c = (i + 1) * 2;
       const d = (i + 1) * 2 + 1;
+      indices.push(a, b, c);
+      indices.push(b, d, c);
+    }
+
+    // Build faces indices for Plane 2
+    for (let i = 0; i < segments; i++) {
+      const a = offset + i * 2;
+      const b = offset + i * 2 + 1;
+      const c = offset + (i + 1) * 2;
+      const d = offset + (i + 1) * 2 + 1;
       indices.push(a, b, c);
       indices.push(b, d, c);
     }
