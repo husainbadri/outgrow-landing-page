@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import { useScrollProgress } from "@/hooks/useScrollProgress";
 import { useMouseParallax } from "@/hooks/useMouseParallax";
@@ -23,6 +24,24 @@ export default function Home() {
   const scrollProgress = useScrollProgress();
   const mouse = useMouseParallax();
   const { isMobile, prefersReducedMotion } = useMobileDetect();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) {
+    // Return a layout-shift-free fallback structure during server rendering & initial hydration
+    return (
+      <>
+        <div className="mobile-bg" />
+        <div className="noise-overlay" />
+        <main>
+          <HeroSection />
+        </main>
+      </>
+    );
+  }
 
   const showWebGL = !isMobile && !prefersReducedMotion;
 

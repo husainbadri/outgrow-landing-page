@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 
 export default function PhilosophySection() {
@@ -8,25 +8,6 @@ export default function PhilosophySection() {
   const isInView = useInView(sectionRef, { margin: "-30%" });
   const stepARef = useRef<HTMLDivElement>(null);
   const stepBRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!sectionRef.current) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("in-view");
-          }
-        });
-      },
-      { threshold: 0.5 }
-    );
-
-    const steps = sectionRef.current.querySelectorAll(".phil-step");
-    steps.forEach((s) => observer.observe(s));
-    return () => observer.disconnect();
-  }, []);
 
   return (
     <section
