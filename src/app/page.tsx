@@ -36,9 +36,11 @@ export default function Home() {
       <>
         <div className="mobile-bg" />
         <div className="noise-overlay" />
-        <main>
-          <HeroSection />
-        </main>
+        <div className="main-wrapper">
+          <main>
+            <HeroSection />
+          </main>
+        </div>
       </>
     );
   }
@@ -72,12 +74,14 @@ export default function Home() {
       <StickyPillCTA scrollProgress={scrollProgress} />
 
       {/* ─── Content sections ─────────────────── */}
-      <main>
-        <HeroSection />
-        <PhilosophySection />
-        <ShowcaseGrid />
-        <CTASection />
-      </main>
+      <div className="main-wrapper">
+        <main>
+          <HeroSection />
+          <PhilosophySection />
+          <ShowcaseGrid />
+          <CTASection />
+        </main>
+      </div>
     </>
   );
 }

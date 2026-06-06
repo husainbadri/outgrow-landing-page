@@ -176,6 +176,11 @@ export default function WebGLCanvas({
   }, []);
 
   useEffect(() => {
+    // Guard against initializing Three.js on mobile viewports
+    if (window.innerWidth < 768) {
+      return;
+    }
+
     const canvas = canvasRef.current;
     if (!canvas) return;
 

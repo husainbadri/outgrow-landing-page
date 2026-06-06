@@ -24,19 +24,23 @@
 }
 
 html {
-  scroll-behavior: auto; /* GSAP handles smooth scroll */
+  scroll-behavior: auto;
   background: var(--bg);
   color: var(--fg);
-  overflow-x: hidden;
 }
 
 body {
   font-family: var(--font-sans);
   background: var(--bg);
   cursor: none;
-  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.main-wrapper {
+  position: relative;
+  width: 100%;
+  overflow-x: clip; /* modern overflow-x that doesn't break position: sticky or freeze touch scroll */
 }
 
 /* ─── Scrollbar ─────────────────────────────────── */
